@@ -1,103 +1,133 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { motion } from 'framer-motion';
+import { FileText, Github, Linkedin, Mail, Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { profile, sections } from '@/data/profile';
+import { useActiveSection } from '@/hooks/useActiveSection';
+import { useOverlay } from '@/hooks/useOverlay';
+import { cn } from '@/lib/utils';
 
-const navLinks = [
-  { name: 'About', href: '#about' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Contact', href: '#contact' },
-];
+const ids = sections.map((s) => s.id);
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection(ids);
+  const { openResume } = useOverlay();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const target = useRef<string | null>(null);
 
+  // The menu only exists below the md breakpoint, so close it if the window grows.
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const mq = window.matchMedia('(min-width: 768px)');
+    const close = () => mq.matches && setMenuOpen(false);
+    mq.addEventListener('change', close);
+    return () => mq.removeEventListener('change', close);
   }, []);
 
+  const pick = (id: string) => {
+    target.current = id;
+    setMenuOpen(false);
+  };
+
   return (
-    <motion.header
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed top-4 left-4 right-4 max-w-5xl mx-auto z-50 transition-all duration-500 rounded-2xl ${
-        scrolled
-          ? 'bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] py-2'
-          : 'bg-transparent py-4'
-      }`}
-    >
-      <nav className="px-6 md:px-8">
-        <div className="flex items-center justify-between h-12 md:h-14">
-          <a href="#" className="font-heading text-xl font-bold text-white tracking-tight flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-sm">
-              BS
-            </span>
-            <span className="hidden sm:block">Bhupendra</span>
-          </a>
+    <header className="fixed inset-x-0 top-3 z-40 px-3 sm:top-5">
+      <nav
+        aria-label="Main"
+        className="glass glass-blur mx-auto flex h-14 max-w-4xl items-center justify-between !rounded-full pl-2 pr-1.5"
+      >
+        <a href="#top" className="flex items-center gap-2.5 rounded-full py-1 pr-3" aria-label={`${profile.name}, back to top`}>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-[#6d55e8] text-sm font-semibold text-white">
+            {profile.initials}
+          </span>
+          <span className="hidden whitespace-nowrap text-[0.9375rem] font-medium min-[380px]:block md:hidden lg:block">{profile.name}</span>
+        </a>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
+        <ul className="hidden items-center md:flex">
+          {sections.map((s) => (
+            <li key={s.id}>
               <a
-                key={link.name}
-                href={link.href}
-                className="text-sm font-medium text-white/70 hover:text-white transition-colors duration-200"
+                href={`#${s.id}`}
+                aria-current={active === s.id ? 'location' : undefined}
+                className={cn(
+                  'relative block rounded-full px-3.5 py-2 text-sm transition-colors',
+                  active === s.id ? 'text-white' : 'text-muted hover:text-white',
+                )}
               >
-                {link.name}
+                {active === s.id && (
+                  <motion.span
+                    layoutId="nav-active"
+                    className="absolute inset-0 -z-10 rounded-full border border-white/15 bg-white/10"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  />
+                )}
+                {s.label}
               </a>
-            ))}
-            <a href="/BHUPENDRA_SINGH_CV.pdf" target="_blank" className="btn-primary py-2 px-5 text-sm rounded-lg">
-              Resume
-            </a>
-          </div>
+            </li>
+          ))}
+        </ul>
 
-          {/* Mobile Menu Button */}
-          <div className="flex items-center gap-4 md:hidden">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 text-white/80 hover:text-white transition-colors"
-              aria-label="Toggle menu"
-            >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
+        <div className="flex items-center gap-1.5">
+          <button type="button" onClick={openResume} className="btn-primary px-4 text-sm">
+            <FileText size={16} aria-hidden /> Resume
+          </button>
+
+          <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+            <Dialog.Trigger className="icon-btn md:hidden" aria-label="Open menu">
+              <Menu size={18} aria-hidden />
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="modal-overlay md:hidden" />
+              <Dialog.Content
+                aria-describedby={undefined}
+                onCloseAutoFocus={(e) => {
+                  if (!target.current) return;
+                  // Scroll once the dialog has released its scroll lock.
+                  e.preventDefault();
+                  window.location.hash = target.current;
+                  target.current = null;
+                }}
+                className="modal-panel glass glass-blur fixed inset-x-3 top-3 z-50 p-2 md:hidden"
+              >
+                <div className="flex items-center justify-between pl-4">
+                  <Dialog.Title className="text-[0.9375rem] font-medium">Menu</Dialog.Title>
+                  <Dialog.Close className="icon-btn" aria-label="Close menu">
+                    <X size={18} aria-hidden />
+                  </Dialog.Close>
+                </div>
+                <ul className="py-3">
+                  {sections.map((s) => (
+                    <li key={s.id}>
+                      <a
+                        href={`#${s.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          pick(s.id);
+                        }}
+                        className={cn(
+                          'block rounded-2xl px-4 py-3 text-2xl font-medium tracking-tight',
+                          active === s.id ? 'bg-white/10 text-white' : 'text-soft',
+                        )}
+                      >
+                        {s.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex gap-2 border-t p-3">
+                  <a href={`mailto:${profile.email}`} className="btn-glass flex-1">
+                    <Mail size={17} aria-hidden /> Email
+                  </a>
+                  <a href={profile.linkedin} target="_blank" rel="noreferrer" className="icon-btn" aria-label="LinkedIn">
+                    <Linkedin size={18} aria-hidden />
+                  </a>
+                  <a href={profile.github} target="_blank" rel="noreferrer" className="icon-btn" aria-label="GitHub">
+                    <Github size={18} aria-hidden />
+                  </a>
+                </div>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
         </div>
       </nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0, y: -10 }}
-            animate={{ opacity: 1, height: 'auto', y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -10 }}
-            className="md:hidden overflow-hidden bg-background/95 backdrop-blur-3xl border-t border-white/10 mt-2 rounded-b-2xl border border-x-white/10 border-b-white/10"
-          >
-            <div className="px-6 py-6 flex flex-col gap-5">
-              {navLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setIsOpen(false)}
-                  className="text-base font-medium text-white/70 hover:text-white transition-colors"
-                >
-                  {link.name}
-                </a>
-              ))}
-              <a href="/BHUPENDRA_SINGH_CV.pdf" target="_blank" className="btn-primary mt-2 justify-center py-3 text-sm rounded-lg">
-                Download Resume
-              </a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }

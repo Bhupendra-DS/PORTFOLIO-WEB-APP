@@ -1,91 +1,83 @@
-import { motion } from 'framer-motion';
-import { Mail, Linkedin, MapPin, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, FileText, Github, Linkedin, Mail } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Magnetic from '@/components/shared/Magnetic';
+import Reveal from '@/components/shared/Reveal';
+import SpotlightCard from '@/components/shared/SpotlightCard';
+import { profile } from '@/data/profile';
+import { useOverlay } from '@/hooks/useOverlay';
 
-const contactLinks = [
-  {
-    id: 'CH_01',
-    name: 'Email',
-    value: 'bhupendrashekhawat2322@gmail.com',
-    href: 'mailto:bhupendrashekhawat2322@gmail.com',
-    icon: Mail,
-  },
-  {
-    id: 'CH_02',
-    name: 'LinkedIn',
-    value: 'bhupendra-singh-shekhawat',
-    href: 'https://linkedin.com/in/bhupendra-singh-shekhawat-3791372a5',
-    icon: Linkedin,
-  },
-];
+const row = 'group flex w-full items-center gap-4 py-4 text-left transition hover:text-accent';
 
 export default function Contact() {
+  const { openResume } = useOverlay();
+  const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle');
+
+  useEffect(() => {
+    if (copy === 'idle') return;
+    const t = setTimeout(() => setCopy('idle'), 2500);
+    return () => clearTimeout(t);
+  }, [copy]);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopy('done');
+    } catch {
+      setCopy('failed');
+    }
+  };
+
   return (
-    <section id="contact" className="section-padding relative overflow-hidden bg-background">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-purple-600/10 rounded-[100%] blur-[120px] pointer-events-none -z-10" />
+    <section id="contact" aria-labelledby="contact-title" className="section">
+      <div className="page">
+        <Reveal>
+          <SpotlightCard className="edge-flow grid gap-10 p-6 sm:p-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16 lg:p-16">
+            <div>
+              <h2 id="contact-title" className="text-4xl font-medium leading-[1.05] tracking-[-0.035em] sm:text-6xl">
+                Hiring for GenAI or LLM work?
+              </h2>
+              <p className="mt-5 max-w-lg text-lg leading-relaxed text-soft">
+                I’m based in Bangalore and open to on-site, hybrid and remote roles across India, with a notice period of 15
+                days or less.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Magnetic className="w-full sm:w-auto">
+                  <a href={`mailto:${profile.email}`} className="btn-primary w-full px-6">
+                    <Mail size={17} aria-hidden /> Email me
+                  </a>
+                </Magnetic>
+                <button type="button" onClick={copyEmail} className="btn-glass w-full sm:w-auto">
+                  {copy === 'done' ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}
+                  <span aria-live="polite">
+                    {copy === 'done' ? 'Email copied' : copy === 'failed' ? 'Couldn’t copy' : 'Copy email'}
+                  </span>
+                </button>
+              </div>
+              <p className="mt-4 break-all text-soft">{profile.email}</p>
+            </div>
 
-      <div className="section-container max-w-3xl text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-sm font-medium mb-8">
-            <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
-            Currently available for hire
-          </span>
-          
-          <h2 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
-            Let's build something <br className="hidden md:block"/> 
-            <span className="text-gradient">remarkable together</span>
-          </h2>
-          
-          <p className="text-white/60 text-lg md:text-xl mb-12">
-            Open to Data Science, AI & Analytics opportunities. Let's connect and discuss how my skills align with your goals.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-16">
-          {contactLinks.map((link, i) => {
-            const Icon = link.icon;
-            const isMail = link.href.startsWith('mailto:');
-            return (
-              <motion.a
-                key={link.id}
-                href={link.href}
-                {...(isMail ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2 + i * 0.1, duration: 0.5 }}
-                className="card-glass p-6 lg:p-8 flex items-center justify-between group hover:-translate-y-1 transition-all"
-              >
-                <div className="flex items-center gap-4 overflow-hidden mr-3">
-                  <div className="p-4 rounded-xl bg-white/5 text-white group-hover:bg-indigo-500/20 group-hover:text-indigo-400 transition-colors flex-shrink-0">
-                    <Icon size={24} />
-                  </div>
-                  <div className="text-left min-w-0 flex-1">
-                    <h3 className="text-lg font-bold text-white mb-1 group-hover:text-indigo-200 transition-colors truncate">{link.name}</h3>
-                    <p className="text-white/50 text-sm truncate">{link.value}</p>
-                  </div>
-                </div>
-                <ArrowUpRight size={20} className="text-white/30 group-hover:text-indigo-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all flex-shrink-0" />
-              </motion.a>
-            );
-          })}
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.6, duration: 0.5 }}
-          className="flex items-center justify-center gap-2 text-white/40 text-sm"
-        >
-          <MapPin size={16} />
-          <span>Bangalore, India</span>
-        </motion.div>
-
+            <ul className="divide-y divide-white/10 self-end border-y">
+              <li>
+                <a href={profile.linkedin} target="_blank" rel="noreferrer" className={row}>
+                  <Linkedin size={20} aria-hidden className="text-accent" /> <span className="flex-1">LinkedIn</span>
+                  <ArrowUpRight size={18} aria-hidden />
+                </a>
+              </li>
+              <li>
+                <a href={profile.github} target="_blank" rel="noreferrer" className={row}>
+                  <Github size={20} aria-hidden className="text-accent" /> <span className="flex-1">GitHub</span>
+                  <ArrowUpRight size={18} aria-hidden />
+                </a>
+              </li>
+              <li>
+                <button type="button" onClick={openResume} className={row}>
+                  <FileText size={20} aria-hidden className="text-accent" /> <span className="flex-1">Resume</span>
+                  <ArrowUpRight size={18} aria-hidden />
+                </button>
+              </li>
+            </ul>
+          </SpotlightCard>
+        </Reveal>
       </div>
     </section>
   );

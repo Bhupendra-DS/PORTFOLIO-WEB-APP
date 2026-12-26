@@ -1,103 +1,45 @@
-import { motion } from 'framer-motion';
-import ProfileImage from '../ProfileImage';
-
-const SKILLS = ['Python', 'LangChain', 'LlamaIndex', 'OpenAI', 'FAISS', 'TensorFlow'];
-
-const STAT_ITEMS = [
-  { label: 'Records Processed', value: '500K+' },
-  { label: 'AI Agents Built', value: '5+' },
-  { label: 'Images Analyzed', value: '10K+' },
-];
+import Reveal from '@/components/shared/Reveal';
+import { principles } from '@/data/profile';
 
 export default function About() {
   return (
-    <section id="about" className="section-padding relative overflow-hidden bg-background">
-      <div className="section-container">
-        
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          
-          {/* Left Text Column */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              About <span className="text-gradient">Me</span>
-            </h2>
-            
-            <div className="space-y-6 text-lg text-white/70 leading-relaxed font-light mb-10">
-              <p>
-                B.Tech CSE graduate (PGDM-Data Science & Applied AI) with hands-on experience building end-to-end GenAI systems: Agentic RAG pipelines, LLM-powered document intelligence workflows. Skilled in LangChain, LlamaIndex, OpenAI API, HuggingFace, and FAISS/Pinecone vector stores.
-              </p>
-              <p>
-                Proven track record delivering production-grade Python solutions from automated ETL pipelines to multi-step AI agents with tool-calling, memory management, and retrieval-augmented reasoning. Eager to apply these capabilities to large-scale legal document datasets.
-              </p>
-            </div>
+    <section id="about" aria-labelledby="about-title" className="section">
+      <div className="page">
+        <Reveal>
+          <h2 id="about-title" className="mb-6 text-lg text-accent">
+            About me
+          </h2>
+          <p className="max-w-5xl text-[1.75rem] font-medium leading-[1.22] tracking-[-0.025em] sm:text-[2.75rem] sm:leading-[1.15]">
+            I turn slow, manual review into AI systems that people can check and trust.
+          </p>
+        </Reveal>
 
-            <div className="grid grid-cols-3 gap-6 mb-10">
-              {STAT_ITEMS.map((s, i) => (
-                <motion.div
-                  key={s.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2 + i * 0.1, duration: 0.5 }}
-                  className="flex flex-col"
+        <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
+          <Reveal className="space-y-5 text-lg leading-relaxed text-soft">
+            <p>
+              I studied computer science in Jaipur, then moved into data science and applied AI in Bangalore. Along the way I
+              interned in data engineering, computer vision and agentic AI.
+            </p>
+            <p>
+              Those strands meet in my current work at Sagility, where I look after an LLM pipeline end to end: prompts and
+              orchestration, message queues, containers and the reports that operations teams read.
+            </p>
+            <p>I’m looking for generative AI and LLM engineering roles, especially work on agents, retrieval and evaluation.</p>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <h3 className="mb-5 text-xl font-medium tracking-[-0.02em]">How I work</h3>
+            <dl className="glass grid sm:grid-cols-2">
+              {principles.map((p, i) => (
+                <div
+                  key={p.title}
+                  className={['p-6', i > 0 && 'border-t', i === 1 && 'sm:border-t-0', i % 2 === 1 && 'sm:border-l'].filter(Boolean).join(' ')}
                 >
-                  <span className="text-3xl font-bold text-white mb-2">{s.value}</span>
-                  <span className="text-xs text-white/50 uppercase tracking-wider">{s.label}</span>
-                </motion.div>
-              ))}
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-white/80 mb-4 tracking-wide uppercase">Core Technologies</p>
-              <div className="flex flex-wrap gap-3">
-                {SKILLS.map((skill, i) => (
-                  <motion.span
-                    key={skill}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4 + i * 0.05, duration: 0.4 }}
-                    className="skill-badge"
-                  >
-                    {skill}
-                  </motion.span>
-                ))}
-              </div>
-            </div>
-            
-          </motion.div>
-
-          {/* Right Image Column */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1 }}
-            className="relative lg:ml-auto"
-          >
-            {/* Abstract glow behind image */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-indigo-500/20 blur-[100px] rounded-full -z-10 pointer-events-none" />
-            
-            <div className="relative p-2 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm max-w-sm mx-auto">
-              {/* Profile Image Component assuming it renders an img tag */}
-              <div className="rounded-2xl overflow-hidden relative">
-                <ProfileImage />
-              </div>
-              
-              <div className="absolute -bottom-6 -left-6 bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-xl shadow-xl">
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-sm font-medium text-white">Available for Hire</span>
+                  <dt className="text-lg font-medium">{p.title}</dt>
+                  <dd className="mt-2 leading-relaxed text-muted">{p.body}</dd>
                 </div>
-              </div>
-            </div>
-          </motion.div>
-          
+              ))}
+            </dl>
+          </Reveal>
         </div>
       </div>
     </section>

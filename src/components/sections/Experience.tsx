@@ -1,139 +1,83 @@
-import { motion } from 'framer-motion';
-import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { motion, useScroll, useSpring } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import { useRef } from 'react';
+import Reveal from '@/components/shared/Reveal';
+import SectionHeading from '@/components/shared/SectionHeading';
+import { experience, type Role } from '@/data/profile';
+import { useOverlay } from '@/hooks/useOverlay';
+import { cn } from '@/lib/utils';
 
-const experiences = [
-  {
-    id: 'EXP_01',
-    role: 'AI Engineer Intern',
-    company: 'Imarticus Learning (Applied AI Program)',
-    period: '2025 – Present',
-    status: 'Active',
-    points: [
-      'Built multi-step LLM agent using LangChain tool-calling to automate LinkedIn data extraction and candidate profiling for 1,000+ professionals, reducing manual effort by 80%.',
-      'Designed Agentic RAG pipeline combining document embedding, FAISS vector indexing, and an AI agent layer to enable intelligent Q&A over structured candidate datasets.',
-      'Implemented PII detection module using spaCy NER to identify and redact sensitive personal data (names, emails, phone numbers) before downstream model ingestion.',
-      'Built modular Python ETL pipelines for scalable data extraction, transformation, and validation supporting AI-driven decision systems.'
-    ],
-  },
-  {
-    id: 'EXP_02',
-    role: 'AI/ML Intern',
-    company: 'Vertex Plus Technologies Ltd.',
-    period: 'May 2025 – Jul 2025',
-    status: 'Completed',
-    points: [
-      'Built CNN-based computer vision model (InceptionV3 backbone) achieving 95%+ accuracy on pole detection across 10,000+ images; automated preprocessing pipeline cut manual effort by 70%.',
-      'Improved detection efficiency by 60% via hyperparameter optimisation; evaluated model using precision, recall, and F1-score to ensure robust generalisation.'
-    ],
-  },
-  {
-    id: 'EXP_03',
-    role: 'Data Science Intern',
-    company: 'Celebal Technologies',
-    period: 'May 2024 – Aug 2024',
-    status: 'Completed',
-    points: [
-      'Designed and implemented scalable ETL pipelines handling 500K+ structured records; performed feature engineering and data validation to support downstream ML workflows.',
-      'Built Power BI dashboards that reduced business decision time by 30%; optimised SQL-based extraction improving data processing efficiency and data quality metrics by 20%.'
-    ],
-  },
-  {
-    id: 'EXP_04',
-    role: 'Freelance AI & Web Application Developer',
-    company: 'Independent',
-    period: 'Ongoing',
-    status: 'Active',
-    points: [
-      'Architected and deployed AI-powered web applications integrating multi-step LLM agents for automation, document processing, and intelligent workflows.',
-      'Built REST-based backend services for scalable AI model inference, prompt management, and third-party API integrations.',
-      'Developed end-to-end systems (frontend, backend, database, AI orchestration) with retrieval pipelines enhancing contextual response accuracy.'
-    ],
-  },
-];
+function Entry({ role }: { role: Role }) {
+  const { openProject } = useOverlay();
+  const multi = role.groups.length > 1;
+  return (
+    <li className="relative pl-8 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10 lg:pl-12">
+      <span
+        aria-hidden
+        className={cn(
+          'absolute left-0 top-2 h-[15px] w-[15px] rounded-full border-2',
+          multi ? 'border-accent bg-primary shadow-[0_0_18px_2px_hsl(var(--primary)/.8)]' : 'border-white/40 bg-background',
+        )}
+      />
+      <div className="mb-4 lg:mb-0">
+        {role.period && <p className="font-medium">{role.period}</p>}
+        <p className={role.period ? 'text-[0.9375rem] text-muted' : 'font-medium'}>{role.type}</p>
+      </div>
+      <Reveal>
+        <h3 className="text-2xl font-medium leading-tight tracking-[-0.025em]">{role.title}</h3>
+        <p className="mt-1 text-accent">
+          {role.company}
+          {role.location && `, ${role.location}`}
+        </p>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed">{role.lead}</p>
+        <div className={cn('mt-5', multi && 'glass grid gap-8 p-5 sm:p-7 md:grid-cols-3 md:gap-7')}>
+          {role.groups.map((g, i) => (
+            <div key={g.heading ?? i}>
+              {g.heading && <h4 className="mb-3 font-medium">{g.heading}</h4>}
+              <ul className={cn('text-muted', multi ? 'space-y-3 text-[0.9375rem] leading-relaxed' : 'max-w-3xl space-y-2 leading-relaxed')}>
+                {g.points.map((p) => (
+                  <li key={p} className="relative pl-4 before:absolute before:left-0 before:top-[0.65em] before:h-1 before:w-1 before:rounded-full before:bg-accent/70">
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {role.caseStudy && (
+          <button type="button" onClick={() => openProject(role.caseStudy!)} className="btn-glass mt-5">
+            Pipeline case study <ArrowRight size={17} aria-hidden />
+          </button>
+        )}
+      </Reveal>
+    </li>
+  );
+}
 
 export default function Experience() {
-  const [expanded, setExpanded] = useState<string | null>('EXP_01');
+  const ref = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 65%', 'end 65%'] });
+  const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
 
   return (
-    <section id="experience" className="section-padding relative overflow-hidden bg-background">
-      <div className="section-container max-w-4xl">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            Work <span className="text-gradient">Experience</span>
-          </h2>
-          <p className="text-white/60 text-lg max-w-2xl mx-auto">
-            Building impactful data solutions across diverse industries, from computer vision to large-scale data engineering.
-          </p>
-        </motion.div>
-
-        <div className="space-y-6">
-          {experiences.map((exp, i) => {
-            const isOpen = expanded === exp.id;
-            return (
-              <motion.div
-                key={exp.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1, duration: 0.5 }}
-                className="card-glass overflow-hidden"
-              >
-                <button
-                  onClick={() => setExpanded(isOpen ? null : exp.id)}
-                  className="w-full text-left px-6 py-6 md:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4 outline-none hover:bg-white/5 transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-xl font-bold text-white">{exp.role}</h3>
-                      <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-                        exp.status === 'Active' ? 'bg-indigo-500/10 text-indigo-400' : 'bg-white/10 text-white/60'
-                      }`}>
-                        {exp.status}
-                      </span>
-                    </div>
-                    <div className="text-white/70 font-medium">{exp.company}</div>
-                  </div>
-                  
-                  <div className="flex items-center justify-between md:justify-end gap-6 md:w-auto w-full">
-                    <span className="text-sm text-white/50">{exp.period}</span>
-                    <motion.div
-                      animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="p-2 rounded-full bg-white/5 text-white/50"
-                    >
-                      <ChevronDown size={18} />
-                    </motion.div>
-                  </div>
-                </button>
-
-                <motion.div
-                  initial={false}
-                  animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
-                  transition={{ duration: 0.3, ease: 'easeInOut' }}
-                  className="overflow-hidden bg-black/20"
-                >
-                  <div className="px-6 pb-6 pt-2 md:px-8">
-                    <ul className="space-y-3">
-                      {exp.points.map((pt, j) => (
-                        <li key={j} className="flex items-start gap-3 text-white/70 text-sm leading-relaxed">
-                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-500 flex-shrink-0" />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </motion.div>
-              </motion.div>
-            );
-          })}
-        </div>
+    <section id="experience" aria-labelledby="experience-title" className="section">
+      <div className="page">
+        <SectionHeading
+          id="experience-title"
+          title="Experience"
+          intro="A full-time GenAI role, preceded by 12 months of internships in agentic AI, computer vision and data engineering."
+        />
+        <ol ref={ref} className="relative space-y-14">
+          <span aria-hidden className="absolute bottom-0 left-[7px] top-3 w-px bg-white/15" />
+          <motion.span
+            aria-hidden
+            style={{ scaleY }}
+            className="absolute bottom-0 left-[7px] top-3 !mt-0 w-px origin-top bg-gradient-to-b from-accent to-violet"
+          />
+          {experience.map((r) => (
+            <Entry key={r.id} role={r} />
+          ))}
+        </ol>
       </div>
     </section>
   );

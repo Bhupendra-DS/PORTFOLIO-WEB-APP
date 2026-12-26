@@ -1,202 +1,113 @@
-import { motion } from 'framer-motion';
-import { ExternalLink, Github, ChevronLeft, ChevronRight } from 'lucide-react';
-import useEmblaCarousel from 'embla-carousel-react';
-import { useCallback, useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
+import type { ReactNode } from 'react';
+import Reveal from '@/components/shared/Reveal';
+import SectionHeading from '@/components/shared/SectionHeading';
+import SpotlightCard from '@/components/shared/SpotlightCard';
+import { FlowRow } from '@/components/work/Flow';
+import { AgentGraph, RagLoop } from '@/components/work/Previews';
+import { projects, repositories, type Project } from '@/data/profile';
+import { useOverlay } from '@/hooks/useOverlay';
 
-const projects = [
-  {
-    id: 'P01',
-    title: 'AI-Based Job Prep & Search Platform',
-    problem: 'Job seekers lack personalised toolkits for mock interviews and real-time job discovery.',
-    techStack: ['LangChain', 'FAISS', 'OpenAI API', 'RAG', 'RapidAPI'],
-    description:
-      'Built a GenAI career assistant featuring a multi-step LLM agent with tool-calling for live job search, document Q&A, and session memory. Implemented an Agentic RAG pipeline directly mapping to document intelligence architectures.',
-    impact: 'Modular backend handling concurrent requests. Added PII redaction to sanitise resumes before LLM processing. Improved user engagement by 45%.',
-    github: 'https://github.com/Bhupendra-DS/Interview-Mate.git',
-    demo: '#',
-    status: 'Completed',
-  },
-  {
-    id: 'P02',
-    title: 'Auto EDA Generator',
-    problem: 'Manual exploratory data analysis is time-consuming and inaccessible for non-technical users.',
-    techStack: ['OpenAI API', 'Pandas', 'NumPy', 'Streamlit'],
-    description:
-      'Built an automated EDA system generating statistical reports (feature distribution, correlation, anomaly detection) within 15 seconds per dataset. Integrated OpenAI API for natural-language insight narration.',
-    impact: 'Reduced manual exploratory analysis effort by 80%.',
-    github: 'https://github.com/Bhupendra-DS/Auto-EDA-Analyzer.git',
-    demo: '#',
-    status: 'Completed',
-  },
-  {
-    id: 'P03',
-    title: 'Violence Detection: CNN + LSTM Hybrid',
-    problem: 'Manual monitoring of surveillance footage is inefficient and error-prone.',
-    techStack: ['InceptionV3', 'LSTM', 'TensorFlow', 'Keras'],
-    description:
-      'Designed a hybrid deep learning model combining CNNs (InceptionV3) and LSTMs scaling temporal motion-sequence modelling to improve video understanding for real-time violence detection.',
-    impact: 'Achieved 92% accuracy (precision 0.88, recall 0.90) on the RWF-2000 dataset.',
-    github: 'https://github.com/Bhupendra-DS/violence-detection-system',
-    demo: '#',
-    status: 'Completed',
-  },
-  {
-    id: 'P04',
-    title: 'Bengaluru Traffic Optimization',
-    problem: 'Traffic congestion and unpredictable commute times in Bengaluru cause significant delays.',
-    techStack: ['Machine Learning', 'Python', 'Pandas', 'Scikit-Learn'],
-    description:
-      'Machine learning-based traffic prediction and commute planning system for Bengaluru, designed to help commuters estimate congestion, delay, and optimal departure time using historical patterns.',
-    impact: 'Optimizes commute planning by providing accurate delay estimations based on dynamic traffic conditions.',
-    github: 'https://github.com/Bhupendra-DS/bengaluru-traffic-optimization',
-    demo: '#',
-    status: 'Completed',
-  },
-  {
-    id: 'P05',
-    title: 'LinkedIn Scraper',
-    problem: 'Manual extraction of professional profiles and job data from LinkedIn is tedious and slow.',
-    techStack: ['Python', 'BeautifulSoup', 'Selenium', 'Data Extraction'],
-    description:
-      'An automated web scraping tool designed to efficiently extract professional profile information, network connections, and job data from LinkedIn.',
-    impact: 'Streamlines targeted outreach and dataset generation for hiring and networking workflows.',
-    github: 'https://github.com/Bhupendra-DS/linkdin_scraper',
-    demo: '#',
-    status: 'Completed',
-  },
-];
+const [flagship, ...others] = projects;
+const previews: Record<string, ReactNode> = {
+  'talent-intelligence': <AgentGraph />,
+  'job-prep': <RagLoop />,
+};
+
+function Tags({ items }: { items: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2" aria-label="Technologies">
+      {items.map((t) => (
+        <li key={t} className="tag">{t}</li>
+      ))}
+    </ul>
+  );
+}
+
+function OpenButton({ project, primary }: { project: Project; primary?: boolean }) {
+  const { openProject } = useOverlay();
+  return (
+    <button
+      type="button"
+      onClick={() => openProject(project.slug)}
+      className={primary ? 'btn-primary' : 'btn-glass'}
+      aria-label={`Read case study: ${project.title}`}
+    >
+      Read case study <ArrowRight size={17} aria-hidden />
+    </button>
+  );
+}
 
 export default function Projects() {
-  const [emblaRef, emblaApi] = useEmblaCarousel({
-    align: 'start',
-    loop: false,
-    dragFree: true,
-  });
-
-  const [prevBtnEnabled, setPrevBtnEnabled] = useState(false);
-  const [nextBtnEnabled, setNextBtnEnabled] = useState(true);
-
-  const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
-  const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
-
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return;
-    setPrevBtnEnabled(emblaApi.canScrollPrev());
-    setNextBtnEnabled(emblaApi.canScrollNext());
-  }, [emblaApi]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-    onSelect();
-    emblaApi.on('select', onSelect);
-    emblaApi.on('reInit', onSelect);
-  }, [emblaApi, onSelect]);
-
   return (
-    <section id="projects" className="section-padding relative overflow-hidden bg-background">
-      {/* Decorative gradient blur */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
+    <section id="work" aria-labelledby="work-title" className="section">
+      <div className="page">
+        <SectionHeading
+          id="work-title"
+          title="Selected work"
+          intro="One system in production today and two agentic applications. Each case study covers the problem, the design and the outcome."
+        />
 
-      <div className="section-container relative z-10 w-full max-w-[1400px] mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.8 }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16"
-        >
-          <div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              Featured <span className="text-gradient">Projects</span>
-            </h2>
-            <p className="text-white/60 text-lg max-w-xl">
-              Real-world applications showcasing end-to-end AI development, from data pipelines to responsive user interfaces.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:block text-white/60 text-sm font-medium mr-2 bg-indigo-500/10 px-4 py-2 rounded-full border border-indigo-500/20">
-              {projects.length} Projects Available
+        <Reveal>
+          <SpotlightCard className="edge-flow p-5 sm:p-10">
+            <p className="text-[0.9375rem] text-accent">{flagship.kind}</p>
+            <div className="mt-3 grid gap-5 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+              <h3 className="text-3xl font-medium leading-[1.08] tracking-[-0.03em] sm:text-[2.75rem]">{flagship.title}</h3>
+              <p className="text-lg leading-relaxed text-soft">{flagship.summary}</p>
             </div>
-            <button
-              onClick={scrollPrev}
-              disabled={!prevBtnEnabled}
-              className={`p-3 rounded-full border border-white/10 transition-all ${prevBtnEnabled ? 'bg-white/5 hover:bg-white/10 text-white' : 'opacity-30 cursor-not-allowed text-white/50'
-                }`}
-              aria-label="Previous project"
-            >
-              <ChevronLeft size={24} />
-            </button>
-            <button
-              onClick={scrollNext}
-              disabled={!nextBtnEnabled}
-              className={`p-3 rounded-full border border-white/10 transition-all ${nextBtnEnabled ? 'bg-white/5 hover:bg-white/10 text-white' : 'opacity-30 cursor-not-allowed text-white/50'
-                }`}
-              aria-label="Next project"
-            >
-              <ChevronRight size={24} />
-            </button>
-          </div>
-        </motion.div>
+            <div className="my-8 sm:my-10">
+              <FlowRow steps={flagship.flow} />
+            </div>
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <Tags items={flagship.stack} />
+              <div className="shrink-0">
+                <OpenButton project={flagship} primary />
+              </div>
+            </div>
+          </SpotlightCard>
+        </Reveal>
 
-        {/* Embla Carousel Viewport */}
-        <div className="overflow-hidden cursor-grab active:cursor-grabbing" ref={emblaRef}>
-          <div className="flex gap-6 pb-12 pt-4">
-            {projects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="flex-[0_0_100%] md:flex-[0_0_calc(50%-12px)] lg:flex-[0_0_calc(33.333%-16px)] min-w-0"
-              >
-                <div className="card-glass h-full flex flex-col p-8 group">
-                  <div className="flex justify-between items-start mb-6">
-                    <span className="text-xs font-semibold tracking-wider text-indigo-400 uppercase bg-indigo-500/10 px-3 py-1 rounded-full">
-                      {project.status}
-                    </span>
-                    <div className="flex gap-3">
-                      <a href={project.github} target="_blank" rel="noreferrer" className="text-white/50 hover:text-white transition-colors">
-                        <Github size={20} />
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          {others.map((p, i) => (
+            <Reveal key={p.slug} delay={i * 0.1} className="h-full">
+              <SpotlightCard tilt={4} className="flex h-full flex-col p-5 sm:p-8">
+                <div className="mb-7 rounded-2xl border border-white/10 bg-[hsl(224_40%_7%/0.6)] p-3 sm:p-5">{previews[p.slug]}</div>
+                <p className="text-[0.9375rem] text-accent">{p.kind}</p>
+                <h3 className="mt-2 text-2xl font-medium leading-tight tracking-[-0.025em]">{p.title}</h3>
+                <p className="mb-6 mt-3 leading-relaxed text-soft">{p.summary}</p>
+                <div className="mt-auto space-y-6">
+                  <Tags items={p.stack} />
+                  <div className="flex flex-wrap gap-2">
+                    <OpenButton project={p} />
+                    {p.repo && (
+                      <a href={p.repo.href} target="_blank" rel="noreferrer" className="icon-btn" aria-label={p.repo.label}>
+                        <Github size={18} aria-hidden />
                       </a>
-                      {project.demo !== '#' && (
-                        <a href={project.demo} target="_blank" rel="noreferrer" className="text-white/50 hover:text-indigo-400 transition-colors">
-                          <ExternalLink size={20} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-indigo-400 group-hover:to-purple-500 transition-all duration-300">
-                    {project.title}
-                  </h3>
-
-                  <p className="text-white/60 text-sm leading-relaxed mb-6 flex-grow">
-                    {project.description}
-                  </p>
-
-                  <div className="space-y-4">
-                    <div className="pt-4 border-t border-white/5">
-                      <p className="text-xs text-white/40 uppercase tracking-widest mb-2 font-semibold">Tech Stack</p>
-                      <div className="flex flex-wrap gap-2">
-                        {project.techStack.map(tech => (
-                          <span key={tech} className="skill-badge text-xs px-2.5 py-1">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="pt-4 border-t border-white/5">
-                      <p className="text-xs text-indigo-300 font-medium mb-1">Impact</p>
-                      <p className="text-sm text-white/80">{project.impact}</p>
-                    </div>
+                    )}
                   </div>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              </SpotlightCard>
+            </Reveal>
+          ))}
         </div>
+
+        <Reveal className="mt-16">
+          <h3 className="mb-4 text-xl font-medium tracking-[-0.02em]">More on GitHub</h3>
+          <ul className="divide-y divide-white/10 border-y">
+            {repositories.map((r) => (
+              <li key={r.name}>
+                <a href={r.href} target="_blank" rel="noreferrer" className="group grid gap-x-8 gap-y-1 py-5 md:grid-cols-[17rem_1fr_auto]">
+                  <span className="font-medium transition group-hover:text-accent">{r.name}</span>
+                  <span className="text-muted">
+                    {r.description}
+                    <span className="mt-1 block text-sm text-soft">{r.stack}</span>
+                  </span>
+                  <ArrowUpRight size={20} aria-hidden className="hidden text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent md:block" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );

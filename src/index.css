@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import '@fontsource-variable/geist';
 
 @tailwind base;
 @tailwind components;
@@ -6,140 +6,268 @@
 
 @layer base {
   :root {
-    /* Forcing dark mode as default for the portfolio */
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
-
-    --card: 240 10% 6%;
-    --card-foreground: 0 0% 98%;
-
-    --popover: 240 10% 6%;
-    --popover-foreground: 0 0% 98%;
-
-    /* Indigo/Purple accent */
-    --primary: 250 84% 64%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 240 10% 10%;
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 240 10% 10%;
-    --muted-foreground: 240 5% 65%;
-
-    --accent: 270 80% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 240 10% 12%;
-    --input: 240 10% 12%;
-    --ring: 250 84% 64%;
-
-    --radius: 0.75rem;
-
-    /* Custom tokens for glass and gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(250 84% 64%) 0%, hsl(270 80% 60%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(240 10% 6%) 0%, hsl(240 10% 4%) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(240 10% 4%) 0%, hsl(240 10% 8%) 50%, hsl(250 20% 10%) 100%);
-    
-    --shadow-soft: 0 4px 20px -2px rgba(0,0,0,0.4);
-    --shadow-glow: 0 0 60px hsl(250 84% 64% / 0.15);
-    --shadow-card: 0 2px 8px -2px rgba(0,0,0,0.3), 0 8px 24px -4px rgba(0,0,0,0.4);
+    color-scheme: dark;
+    --background: 224 32% 6%;
+    --surface: 223 26% 10%;
+    --foreground: 220 40% 96%;
+    --soft: 220 20% 80%;
+    --muted: 220 14% 66%;
+    --primary: 223 87% 56%;
+    --accent: 219 100% 75%;
+    --violet: 250 90% 76%;
   }
-}
 
-@layer base {
   * {
-    @apply border-border;
+    @apply border-line;
   }
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-background text-foreground font-body antialiased;
-    /* Adding subtle noise or texture can make it feel more premium, but solid is fine */
+    @apply bg-background font-sans text-foreground antialiased;
+    overflow-x: clip;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-heading font-semibold tracking-tight;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.55);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--accent));
+    outline-offset: 3px;
   }
 }
 
 @layer components {
-  .section-container {
-    @apply max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10;
+  .page {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8;
   }
 
-  .section-padding {
-    @apply py-24 sm:py-32;
+  .section {
+    @apply py-20 sm:py-28;
   }
 
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: var(--gradient-primary);
+  /* Glass: translucent fill, a lit top edge, and a soft drop into the background. */
+  .glass {
+    position: relative;
+    isolation: isolate;
+    border-radius: 1.5rem;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.025) 45%, rgb(130 160 255 / 0.045));
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.65);
   }
 
-  .card-glass {
-    @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl transition-all duration-300;
-    box-shadow: var(--shadow-card);
+  .glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(165deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.07) 35%, rgb(255 255 255 / 0.05) 70%, rgb(140 165 255 / 0.22));
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
   }
 
-  .card-glass:hover {
-    @apply bg-white/10 border-white/20;
-    box-shadow: var(--shadow-soft), var(--shadow-glow);
-    transform: translateY(-2px);
+  /* Only for layers that float over other content, where the blur is visible. */
+  .glass-blur {
+    background-color: hsl(var(--surface) / 0.6);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+  }
+
+  /* Light that follows the pointer. --mx and --my are set by <SpotlightCard>. */
+  .spotlight::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(26rem circle at var(--mx, 50%) var(--my, 0%), rgb(110 150 255 / 0.17), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+
+  .edge-flow::before {
+    background: conic-gradient(from var(--edge-angle), rgb(255 255 255 / 0.1) 0 55%, hsl(var(--accent)) 72%, hsl(var(--violet)) 82%, rgb(255 255 255 / 0.1) 95%);
+    animation: edge-turn 9s linear infinite;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[0.9375rem] font-medium transition duration-300 ease-out;
   }
 
   .btn-primary {
-    @apply relative inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-medium transition-all duration-300 overflow-hidden text-white;
-    background: var(--gradient-primary);
-    box-shadow: 0 4px 15px hsl(250 84% 64% / 0.3);
-  }
-  
-  .btn-primary::before {
-    content: '';
-    @apply absolute inset-0 bg-white/20 opacity-0 transition-opacity duration-300;
+    @apply btn text-white;
+    background: linear-gradient(110deg, hsl(223 87% 55%), hsl(246 78% 60%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 10px 30px -10px hsl(var(--primary) / 0.75);
   }
 
-  .btn-primary:hover::before {
-    @apply opacity-100;
-  }
-  
   .btn-primary:hover {
-    box-shadow: 0 6px 20px hsl(250 84% 64% / 0.4);
-    transform: translateY(-1px);
+    filter: brightness(1.1);
   }
 
-  .btn-secondary {
-    @apply relative inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-medium transition-all duration-300;
-    @apply bg-white/5 text-foreground border border-white/10 hover:bg-white/10 hover:border-white/20;
+  .btn-glass {
+    @apply btn border border-white/15 bg-white/[0.06] text-foreground hover:border-white/30 hover:bg-white/[0.11];
   }
 
-  .skill-badge {
-    @apply inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors;
-    @apply bg-white/5 text-foreground/80 border border-white/10 hover:bg-white/10 hover:text-white;
+  .icon-btn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-soft transition hover:border-white/30 hover:bg-white/[0.11] hover:text-white;
+  }
+
+  .tag {
+    @apply rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[0.8125rem] text-soft;
+  }
+
+  .link {
+    @apply text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent;
+  }
+
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ambient > i {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  .ambient > i:nth-child(1) {
+    width: 60rem;
+    height: 60rem;
+    right: -18rem;
+    top: -24rem;
+    background: radial-gradient(closest-side, hsl(223 87% 50% / 0.32), transparent);
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+
+  .ambient > i:nth-child(2) {
+    width: 52rem;
+    height: 52rem;
+    left: -22rem;
+    bottom: -20rem;
+    background: radial-gradient(closest-side, hsl(255 70% 50% / 0.2), transparent);
+    animation: drift 32s ease-in-out infinite alternate-reverse;
+  }
+
+  .ambient::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .float {
+    animation: float 7s ease-in-out infinite;
+  }
+
+  /* A packet travelling along a pipeline connector. */
+  .packet {
+    animation: packet-x 2.6s linear infinite;
+  }
+
+  .dash-flow {
+    stroke-dasharray: 3 7;
+    animation: dash 1.6s linear infinite;
+  }
+
+  .modal-overlay {
+    @apply fixed inset-0 z-50 bg-[hsl(224_40%_4%/0.72)];
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .modal-overlay[data-state='open'] {
+    animation: fade-in 0.25s ease-out;
+  }
+
+  .modal-overlay[data-state='closed'] {
+    animation: fade-in 0.18s ease-in reverse forwards;
+  }
+
+  .modal-panel[data-state='open'] {
+    animation: panel-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .modal-panel[data-state='closed'] {
+    animation: fade-in 0.18s ease-in reverse forwards;
   }
 }
 
-@layer utilities {
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
+@property --edge-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes edge-turn {
+  to { --edge-angle: 360deg; }
+}
+
+@keyframes drift {
+  to { transform: translate3d(-5rem, 6rem, 0) scale(1.1); }
+}
+
+@keyframes float {
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes packet-x {
+  0% { left: 0; opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+@keyframes dash {
+  to { stroke-dashoffset: -20; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(28px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 
-  .animate-pulse-subtle {
-    animation: pulse-subtle 3s ease-in-out infinite;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
   }
 
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-  }
-
-  @keyframes pulse-subtle {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
+  .packet {
+    display: none;
   }
 }
